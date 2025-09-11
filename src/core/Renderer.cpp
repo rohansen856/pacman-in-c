@@ -44,6 +44,7 @@ void Renderer::initializeColors() {
     init_pair(COLOR_POWER_PELLET, COLOR_WHITE, COLOR_BLACK);
     init_pair(COLOR_PACMAN, COLOR_YELLOW, COLOR_BLACK);
     init_pair(COLOR_GHOST, COLOR_RED, COLOR_BLACK);
+    init_pair(COLOR_GHOST_FRIGHTENED, COLOR_BLUE, COLOR_BLACK);
     init_pair(COLOR_PATH, COLOR_GREEN, COLOR_BLACK);
     init_pair(COLOR_OPEN_NODE, COLOR_CYAN, COLOR_BLACK);
     init_pair(COLOR_CLOSED_NODE, COLOR_MAGENTA, COLOR_BLACK);
@@ -117,17 +118,21 @@ void Renderer::renderEntities(const GameState& gameState) {
     mvaddch(gameState.pacmanPos.y + 1, gameState.pacmanPos.x, 'C');  // +1 for title offset
     attroff(COLOR_PAIR(COLOR_PACMAN));
 
-    // Render ghosts
-    attron(COLOR_PAIR(COLOR_GHOST));
+    // Render ghosts with color based on power mode
     for (size_t i = 0; i < gameState.ghostPositions.size(); i++) {
         const Vec2& ghost = gameState.ghostPositions[i];
         char ghostChar = 'G';
+        int ghostColor = COLOR_GHOST;
+
         if (gameState.powerMode) {
             ghostChar = 'g';
+            ghostColor = COLOR_GHOST_FRIGHTENED;
         }
+
+        attron(COLOR_PAIR(ghostColor));
         mvaddch(ghost.y + 1, ghost.x, ghostChar);  // +1 for title offset
+        attroff(COLOR_PAIR(ghostColor));
     }
-    attroff(COLOR_PAIR(COLOR_GHOST));
 }
 
 void Renderer::renderDebugOverlay(const GameState& gameState) {
