@@ -1,0 +1,43 @@
+# Compiled object files
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Executables
+*.exe
+*.out
+*.app
+pacman
+
+# Debug files
+*.dSYM/
+*.stackdump
+
+# CMake build folders
+/build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Visual Studio Code settings
+.vscode/
+
+# CLion settings
+.idea/
+
+# Backup files
+*~
+*.swp
+*.bak
+
+# Logs
+*.log
