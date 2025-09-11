@@ -64,7 +64,7 @@ make
 
 ### Architecture
 - **Core Engine**: Game state management, entity system
-- **Algorithms**: A* pathfinding with heuristic optimization
+- **Algorithms**: A* pathfinding and Kruskal's maze generation
 - **Rendering**: Efficient ncurses-based terminal graphics
 - **Plugin System**: Runtime-configurable debug modules
 
@@ -74,6 +74,14 @@ The pathfinding system implements:
 - Real-time obstacle avoidance (ghosts)
 - Visual representation of search space
 - Performance metrics (nodes explored, path length)
+
+### Maze Generation (Kruskal's Algorithm)
+Dynamic maze generation system using:
+- **Kruskal's Minimum Spanning Tree**: Creates unique maze layouts every game
+- **Random Edge Weights**: Ensures different maze patterns each time
+- **Union-Find Data Structure**: Efficiently detects cycles during maze construction
+- **Procedural Element Placement**: Automatic dot and power pellet distribution
+- **Ghost Spawn Positioning**: Central spawn area creation in generated mazes
 
 ### Ghost AI
 Each ghost features:
@@ -87,12 +95,12 @@ Each ghost features:
 ```
 include/
 ├── core/           # Core game systems
-├── algorithms/     # Pathfinding and AI algorithms
+├── algorithms/     # Pathfinding, maze generation, and AI algorithms
 └── plugins/        # Debug visualization plugins
 
 src/
 ├── core/           # Implementation of core systems
-├── algorithms/     # Algorithm implementations
+├── algorithms/     # Algorithm implementations (A*, Kruskal's)
 ├── plugins/        # Plugin implementations
 └── main.cpp        # Entry point
 ```

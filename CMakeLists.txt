@@ -21,6 +21,7 @@ set(CORE_SOURCES
 
 set(ALGORITHM_SOURCES
     src/algorithms/AStar.cpp
+    src/algorithms/MazeGenerator.cpp
 )
 
 set(PLUGIN_SOURCES

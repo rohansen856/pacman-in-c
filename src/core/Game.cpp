@@ -3,6 +3,7 @@
 #include "../../include/plugins/PathfindingPlugin.hpp"
 #include "../../include/plugins/StatsPlugin.hpp"
 #include "../../include/plugins/GhostAIPlugin.hpp"
+#include "../../include/algorithms/MazeGenerator.hpp"
 #include <chrono>
 #include <thread>
 
@@ -28,37 +29,20 @@ bool Game::initialize() {
 }
 
 void Game::loadDefaultMap() {
-    std::vector<std::string> mapData = {
-        "########################",
-        "#..........##..........#",
-        "#.##.#####.##.#####.##.#",
-        "#o##.......##.......##o#",
-        "#.##.##.########.##.##.#",
-        "#....##....##....##....#",
-        "######.###.##.###.######",
-        "######.###.##.###.######",
-        "######.##......##.######",
-        "######.##.G##G.##.######",
-        ".......... G G..........",
-        "######.##.G##G.##.######",
-        "######.##......##.######",
-        "######.##.######.##.####",
-        "#..........##..........#",
-        "#.##.#####.##.#####.##.#",
-        "#..#.......##.......#..#",
-        "##.#.##.########.##.#.##",
-        "#....##....##....##....#",
-        "#.######.##.##.######.#",
-        "#o...................o#",
-        "########################"
-    };
+    // Generate a random maze using Kruskal's algorithm
+    MazeGenerator generator(25, 23); // Odd dimensions for proper maze generation
+    gameState->map = generator.generateMaze();
 
-    gameState->map = std::make_unique<GameMap>(24, 22);
-    gameState->map->loadMap(mapData);
-
+    // Set Pacman starting position to top-left corner
     gameState->pacmanPos = Vec2(1, 1);
+
+    // Find ghost spawn area and position ghosts there
+    Vec2 ghostSpawn = gameState->map->getGhostSpawn();
     gameState->ghostPositions = {
-        Vec2(11, 9), Vec2(12, 9), Vec2(11, 10), Vec2(12, 10)
+        Vec2(ghostSpawn.x - 1, ghostSpawn.y - 1),
+        Vec2(ghostSpawn.x + 1, ghostSpawn.y - 1),
+        Vec2(ghostSpawn.x - 1, ghostSpawn.y + 1),
+        Vec2(ghostSpawn.x + 1, ghostSpawn.y + 1)
     };
 }
 
