@@ -104,24 +104,19 @@ std::string GhostAIPlugin::modeToString(GhostMode mode) {
 }
 
 void GhostAIPlugin::render(int x, int y, int width, int height) {
-    mvprintw(y, x, "=== GHOST AI DEBUG ===");
+    attron(A_BOLD);
+    mvprintw(y, x, "[GHOST AI]");
+    attroff(A_BOLD);
 
     for (size_t i = 0; i < ghostInfo.size() && i < 4; i++) {
         const auto& ghost = ghostInfo[i];
-        int lineY = y + 1 + i * 3;
+        int lineY = y + 1 + i * 2;
 
-        mvprintw(lineY, x, "Ghost %zu: Pos(%d,%d) Mode:%s",
-                i + 1, ghost.position.x, ghost.position.y,
-                modeToString(ghost.mode).c_str());
+        mvprintw(lineY, x, "G%zu: %s @(%d,%d)",
+                i + 1, modeToString(ghost.mode).c_str(),
+                ghost.position.x, ghost.position.y);
 
-        mvprintw(lineY + 1, x + 2, "Target:(%d,%d) Dist:%.1f",
+        mvprintw(lineY + 1, x, "  ->(%d,%d) d:%.0f",
                 ghost.target.x, ghost.target.y, ghost.distanceToPacman);
-
-        mvprintw(lineY + 2, x + 2, "Path Length:%zu Next Dir:%s",
-                ghost.path.size(),
-                ghost.plannedDirection == Direction::UP ? "UP" :
-                ghost.plannedDirection == Direction::DOWN ? "DOWN" :
-                ghost.plannedDirection == Direction::LEFT ? "LEFT" :
-                ghost.plannedDirection == Direction::RIGHT ? "RIGHT" : "NONE");
     }
 }

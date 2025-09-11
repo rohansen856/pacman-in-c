@@ -41,23 +41,21 @@ void PathfindingPlugin::findNearestFood(const GameState& gameState) {
 }
 
 void PathfindingPlugin::render(int x, int y, int width, int height) {
-    mvprintw(y, x, "=== PATHFINDING DEBUG ===");
-    mvprintw(y + 1, x, "Target: (%d, %d)", currentTarget.x, currentTarget.y);
-    mvprintw(y + 2, x, "Path Found: %s", hasValidPath ? "YES" : "NO");
+    attron(A_BOLD);
+    mvprintw(y, x, "[A* PATHFINDING]");
+    attroff(A_BOLD);
 
-    if (hasValidPath) {
-        mvprintw(y + 3, x, "Path Length: %zu", lastResult.path.size());
-        mvprintw(y + 4, x, "Nodes Explored: %d", lastResult.nodesExplored);
+    mvprintw(y + 1, x, "Target: (%d,%d)", currentTarget.x, currentTarget.y);
+    mvprintw(y + 2, x, "Status: %s", hasValidPath ? "PATH FOUND" : "NO PATH");
 
-        if (!lastResult.path.empty()) {
-            mvprintw(y + 5, x, "Next Move: (%d, %d)",
-                    lastResult.path.size() > 1 ? lastResult.path[1].x : currentTarget.x,
-                    lastResult.path.size() > 1 ? lastResult.path[1].y : currentTarget.y);
+    if (hasValidPath && lastResult.found) {
+        mvprintw(y + 3, x, "Length: %zu steps", lastResult.path.size());
+        mvprintw(y + 4, x, "Explored: %d nodes", lastResult.nodesExplored);
+
+        if (lastResult.path.size() > 1) {
+            mvprintw(y + 5, x, "Next: (%d,%d)", lastResult.path[1].x, lastResult.path[1].y);
         }
-
-        mvprintw(y + 6, x, "Open Nodes: %zu", lastResult.openSet.size());
-        mvprintw(y + 7, x, "Closed Nodes: %zu", lastResult.closedSet.size());
     }
 
-    mvprintw(y + 8, x, "Food Remaining: %zu", foodPositions.size());
+    mvprintw(y + 6, x, "Food left: %zu", foodPositions.size());
 }

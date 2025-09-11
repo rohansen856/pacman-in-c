@@ -30,21 +30,16 @@ void StatsPlugin::updateFPS() {
 }
 
 void StatsPlugin::render(int x, int y, int width, int height) {
-    mvprintw(y, x, "=== GAME STATISTICS ===");
-    mvprintw(y + 1, x, "Pacman Position: (%d, %d)", stats.pacmanPos.x, stats.pacmanPos.y);
-    mvprintw(y + 2, x, "Score: %d", stats.score);
-    mvprintw(y + 3, x, "Lives: %d", stats.lives);
-    mvprintw(y + 4, x, "Power Mode: %s", stats.powerMode ? "ACTIVE" : "INACTIVE");
+    attron(A_BOLD);
+    mvprintw(y, x, "[STATISTICS]");
+    attroff(A_BOLD);
 
-    if (stats.powerMode) {
-        mvprintw(y + 5, x, "Power Timer: %d", stats.powerModeTimer);
-    }
+    mvprintw(y + 1, x, "Pacman: (%d,%d)", stats.pacmanPos.x, stats.pacmanPos.y);
+    mvprintw(y + 2, x, "FPS: %.1f", stats.fps);
 
-    mvprintw(y + 6, x, "FPS: %.1f", stats.fps);
-
-    mvprintw(y + 7, x, "Ghost Positions:");
+    mvprintw(y + 3, x, "Ghosts:");
     for (size_t i = 0; i < stats.ghostPositions.size() && i < 4; i++) {
-        mvprintw(y + 8 + i, x + 2, "Ghost %zu: (%d, %d)",
+        mvprintw(y + 4 + i, x, " G%zu: (%d,%d)",
                 i + 1, stats.ghostPositions[i].x, stats.ghostPositions[i].y);
     }
 }
