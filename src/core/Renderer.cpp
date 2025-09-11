@@ -24,9 +24,12 @@ bool Renderer::initialize() {
 
     getmaxyx(stdscr, screenHeight, screenWidth);
 
-    gameAreaWidth = std::min(screenWidth - 50, 40);
-    gameAreaHeight = std::min(screenHeight - 5, 25);
-    debugAreaX = gameAreaWidth + 2;
+    // Set game area to left side, fixed at 30x25
+    gameAreaWidth = 30;
+    gameAreaHeight = std::min(screenHeight - 2, 25);
+
+    // Debug area starts after game area with some padding
+    debugAreaX = gameAreaWidth + 3;
     debugAreaY = 0;
 
     initializeColors();
@@ -61,6 +64,19 @@ void Renderer::clear() {
 void Renderer::render(const GameState& gameState) {
     clear();
 
+    // Draw vertical separator line
+    attron(COLOR_PAIR(COLOR_DEBUG_TEXT));
+    for (int y = 0; y < screenHeight - 1; y++) {
+        mvaddch(y, gameAreaWidth + 1, '|');
+    }
+    attroff(COLOR_PAIR(COLOR_DEBUG_TEXT));
+
+    // Draw game title
+    attron(COLOR_PAIR(COLOR_DEBUG_TEXT));
+    mvprintw(0, 5, "=== TECHNICAL PACMAN ===");
+    attroff(COLOR_PAIR(COLOR_DEBUG_TEXT));
+
+    // Render game board with offset
     if (gameState.map) {
         renderMap(*gameState.map);
     }
@@ -70,7 +86,7 @@ void Renderer::render(const GameState& gameState) {
 
     PluginSystem::getInstance().renderPlugins();
 
-    mvprintw(screenHeight - 1, 0, "Controls: WASD=Move, Q=Quit, 1-9=Toggle Debug Plugins");
+    mvprintw(screenHeight - 1, 0, "Controls: WASD/Arrows=Move | Q=Quit | 1=Pathfinding | 2=Stats | 3=GhostAI");
 
     present();
 }
@@ -86,7 +102,7 @@ void Renderer::renderMap(const GameMap& map) {
                 attron(COLOR_PAIR(colorPair));
             }
 
-            mvaddch(y, x, ch);
+            mvaddch(y + 1, x, ch);  // +1 for title offset
 
             if (colorPair > 0) {
                 attroff(COLOR_PAIR(colorPair));
@@ -96,10 +112,12 @@ void Renderer::renderMap(const GameMap& map) {
 }
 
 void Renderer::renderEntities(const GameState& gameState) {
+    // Render Pacman as yellow 'C'
     attron(COLOR_PAIR(COLOR_PACMAN));
-    mvaddch(gameState.pacmanPos.y, gameState.pacmanPos.x, 'P');
+    mvaddch(gameState.pacmanPos.y + 1, gameState.pacmanPos.x, 'C');  // +1 for title offset
     attroff(COLOR_PAIR(COLOR_PACMAN));
 
+    // Render ghosts
     attron(COLOR_PAIR(COLOR_GHOST));
     for (size_t i = 0; i < gameState.ghostPositions.size(); i++) {
         const Vec2& ghost = gameState.ghostPositions[i];
@@ -107,7 +125,7 @@ void Renderer::renderEntities(const GameState& gameState) {
         if (gameState.powerMode) {
             ghostChar = 'g';
         }
-        mvaddch(ghost.y, ghost.x, ghostChar);
+        mvaddch(ghost.y + 1, ghost.x, ghostChar);  // +1 for title offset
     }
     attroff(COLOR_PAIR(COLOR_GHOST));
 }
@@ -115,14 +133,14 @@ void Renderer::renderEntities(const GameState& gameState) {
 void Renderer::renderDebugOverlay(const GameState& gameState) {
     attron(COLOR_PAIR(COLOR_DEBUG_TEXT));
 
-    mvprintw(0, debugAreaX, "=== PACMAN TECHNICAL DEBUG ===");
-    mvprintw(2, debugAreaX, "Game State:");
-    mvprintw(3, debugAreaX, "  Score: %d", gameState.score);
-    mvprintw(4, debugAreaX, "  Lives: %d", gameState.lives);
-    mvprintw(5, debugAreaX, "  Power Mode: %s", gameState.powerMode ? "ON" : "OFF");
+    mvprintw(0, debugAreaX, "=== DEBUG PANEL ===");
+    mvprintw(2, debugAreaX, "GAME STATE:");
+    mvprintw(3, debugAreaX, "Score: %d", gameState.score);
+    mvprintw(4, debugAreaX, "Lives: %d", gameState.lives);
+    mvprintw(5, debugAreaX, "Power: %s", gameState.powerMode ? "ACTIVE" : "OFF");
 
     if (gameState.powerMode) {
-        mvprintw(6, debugAreaX, "  Power Timer: %d", gameState.powerModeTimer);
+        mvprintw(6, debugAreaX, "Timer: %d", gameState.powerModeTimer);
     }
 
     attroff(COLOR_PAIR(COLOR_DEBUG_TEXT));

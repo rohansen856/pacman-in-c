@@ -23,11 +23,13 @@ void PluginSystem::updatePlugins(const GameState& gameState) {
 }
 
 void PluginSystem::renderPlugins() {
-    int yOffset = 0;
+    int debugX = 34;  // Start after game area and separator
+    int yOffset = 8;  // Start below debug header
+
     for (auto& plugin : plugins) {
         if (plugin->isEnabled()) {
-            plugin->render(0, yOffset, 80, 10);
-            yOffset += 12;
+            plugin->render(debugX, yOffset, 45, 8);
+            yOffset += 8;  // Reduced spacing between plugins
         }
     }
 }
